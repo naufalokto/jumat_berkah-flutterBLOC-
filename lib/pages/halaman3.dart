@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:insyaallahflutter/bloc/bloc_increment.dart';
-import 'package:insyaallahflutter/event/event_increment.dart';
-import 'package:insyaallahflutter/state/state_increment.dart';
+import 'package:insyaallahflutter/bloc/bloc_calculator.dart';
+import 'package:insyaallahflutter/event/event_calculator.dart';
+import 'package:insyaallahflutter/state/state_calculator.dart';
 
 class Halaman3 extends StatefulWidget {
   const Halaman3({super.key});
@@ -12,65 +12,133 @@ class Halaman3 extends StatefulWidget {
 }
 
 class _Halaman3State extends State<Halaman3> {
+  final TextEditingController _inputController = TextEditingController();
+
+  @override
+  void dispose() {
+    _inputController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<Bloc_increment, State_increment>(
+    return BlocBuilder<Bloc_calculator, State_calculator>(
       builder: (context, state) {
-        if (state is State_increment_initial){
-          return _halaman3(context, 0);
-        } else if (state is State_increment_update){
-          return _halaman3(context, state.number);
-        } else {
-          return Container();
+        int currentNumber = 0;
+        if (state is State_calculator_initial) {
+          currentNumber = state.number;
+        } else if (state is State_calculator_update) {
+          currentNumber = state.number;
         }
+        
+        return Scaffold(
+          appBar: AppBar(
+            title: Text("Halaman Perkalian"),
+          ),
+          body: Center(
+            child: Padding(
+              padding: EdgeInsets.all(20.0),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Text(
+                    "Angka Saat Ini:",
+                    style: TextStyle(fontSize: 18),
+                  ),
+                  SizedBox(height: 10),
+                  Text(
+                    currentNumber.toString(),
+                    style: TextStyle(fontSize: 48, fontWeight: FontWeight.bold),
+                  ),
+                  SizedBox(height: 40),
+                  TextField(
+                    controller: _inputController,
+                    keyboardType: TextInputType.number,
+                    decoration: InputDecoration(
+                      labelText: "Masukkan angka",
+                      border: OutlineInputBorder(),
+                      hintText: "Input angka untuk perkalian",
+                    ),
+                  ),
+                  SizedBox(height: 20),
+                  ElevatedButton(
+                    onPressed: () {
+                      final inputText = _inputController.text.trim();
+                      if (inputText.isNotEmpty) {
+                        try {
+                          final input = int.parse(inputText);
+                          context.read<Bloc_calculator>().add(
+                            Event_calculator_perkalian(input)
+                          );
+                          _inputController.clear();
+                        } catch (e) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text("Masukkan angka yang valid!")),
+                          );
+                        }
+                      } else {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text("Masukkan angka terlebih dahulu!")),
+                        );
+                      }
+                    },
+                    child: Text("Kali"),
+                    style: ElevatedButton.styleFrom(
+                      padding: EdgeInsets.symmetric(horizontal: 40, vertical: 15),
+                    ),
+                  ),
+                  SizedBox(height: 40),
+                  Text(
+                    "Navigasi:",
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  ),
+                  SizedBox(height: 15),
+                  SizedBox(
+                    width: 250,
+                    child: ElevatedButton(
+                      onPressed: () {
+                        Navigator.pushReplacementNamed(context, '/');
+                      },
+                      child: Text("Halaman Penjumlahan"),
+                      style: ElevatedButton.styleFrom(
+                        padding: EdgeInsets.symmetric(horizontal: 30, vertical: 15),
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: 10),
+                  SizedBox(
+                    width: 250,
+                    child: ElevatedButton(
+                      onPressed: () {
+                        Navigator.pushReplacementNamed(context, '/halaman2');
+                      },
+                      child: Text("Halaman Pengurangan"),
+                      style: ElevatedButton.styleFrom(
+                        padding: EdgeInsets.symmetric(horizontal: 30, vertical: 15),
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: 10),
+                  SizedBox(
+                    width: 250,
+                    child: ElevatedButton(
+                      onPressed: () {
+                        Navigator.pushReplacementNamed(context, '/halaman3');
+                      },
+                      child: Text("Halaman Perkalian"),
+                      style: ElevatedButton.styleFrom(
+                        padding: EdgeInsets.symmetric(horizontal: 30, vertical: 15),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
       },
     );
   }
-}
-
-Widget _halaman3(BuildContext context, int number){
-  return Scaffold(
-    appBar: AppBar(
-      title: Text("Halaman Increment"),
-    ),
-    body: Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Text(
-            number.toString(),
-            style: TextStyle(fontSize: 48, fontWeight: FontWeight.bold),
-          ),
-          SizedBox(height: 30),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              ElevatedButton(
-                onPressed: (){
-                  context.read<Bloc_increment>().add(Event_increment_tambahNumber());
-                },
-                child: Text("Tambah (+1)"),
-              ),
-              SizedBox(width: 10),
-              ElevatedButton(
-                onPressed: (){
-                  context.read<Bloc_increment>().add(Event_increment_kurangNumber());
-                },
-                child: Text("Kurang (-1)"),
-              ),
-              SizedBox(width: 10),
-              ElevatedButton(
-                onPressed: (){
-                  context.read<Bloc_increment>().add(Event_increment_kaliNumber());
-                },
-                child: Text("Kali (x2)"),
-              ),
-            ],
-          )
-        ],
-      ),
-    ),
-  );
 }
 
